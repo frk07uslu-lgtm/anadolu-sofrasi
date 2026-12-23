@@ -1,185 +1,21 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anatolia Hearth — Kitchen Management System</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-  </style>
-</head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
-
-  <!-- Header -->
-  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <!-- Restaurant Logo -->
-        <div class="w-11 h-11 rounded-xl bg-amber-500 flex items-center justify-center text-2xl shadow">
-          🔥
-        </div>
-        <div>
-          <h1 id="rest-name" class="text-xl font-bold tracking-tight">Anatolia Hearth</h1>
-          <p id="rest-desc" class="text-xs text-slate-300 max-w-md">
-            Modern Turkish & Mediterranean kitchen crafting slow-cooked dishes, wood-fired flatbreads, and fresh seasonal mezes.
-          </p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <button id="load-data-btn" onclick="loadInitialData()"
-          class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition shadow-sm">
-          Load data
-        </button>
-      </div>
-    </div>
-
-    <!-- Navigation Tabs -->
-    <nav class="bg-slate-800 border-t border-slate-700">
-      <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1">
-        <button onclick="switchTab('menu')" id="tab-menu" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-amber-400 text-amber-400">Menu (20)</button>
-        <button onclick="switchTab('new-order')" id="tab-new-order" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-300 hover:text-white">New Order</button>
-        <button onclick="switchTab('kitchen')" id="tab-kitchen" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-300 hover:text-white">Kitchen Display</button>
-        <button onclick="switchTab('stock')" id="tab-stock" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-300 hover:text-white">Stock & Deliveries</button>
-        <button onclick="switchTab('report')" id="tab-report" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-300 hover:text-white">Report</button>
-      </div>
-    </nav>
-  </header>
-
-  <!-- Main Content -->
-  <main class="max-w-7xl mx-auto px-4 py-6">
-    <!-- Status Toast -->
-    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-lg shadow-lg text-sm font-medium text-white"></div>
-
-    <!-- TAB 1: MENU -->
-    <section id="view-menu" class="space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="text-2xl font-bold text-slate-900">Our Menu</h2>
-        <select id="category-filter" onchange="renderMenu()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white">
-          <option value="All">All Categories</option>
-        </select>
-      </div>
-      <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
-    </section>
-
-    <!-- TAB 2: NEW ORDER -->
-    <section id="view-new-order" class="hidden space-y-6">
-      <h2 class="text-2xl font-bold text-slate-900">Create New Order</h2>
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3" id="order-menu-list"></div>
-        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm h-fit sticky top-36">
-          <h3 class="font-bold text-lg mb-3">Order Summary</h3>
-          <div id="cart-items" class="space-y-2 text-sm text-slate-600 mb-4">
-            <p class="italic">No items selected yet.</p>
-          </div>
-          <div class="border-t pt-3 flex justify-between font-bold text-base mb-4">
-            <span>Total</span>
-            <span id="cart-total">$0.00</span>
-          </div>
-          <button onclick="submitOrder()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold py-2.5 rounded-lg transition">
-            Send Order to Kitchen
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: KITCHEN DISPLAY -->
-    <section id="view-kitchen" class="hidden space-y-4">
-      <h2 class="text-2xl font-bold text-slate-900">Kitchen Orders</h2>
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div class="bg-blue-50/60 border border-blue-200 rounded-xl p-4 space-y-3">
-          <h3 class="font-bold text-blue-900 flex items-center justify-between">
-            <span>New</span><span id="count-new" class="bg-blue-200 text-blue-900 text-xs px-2 py-0.5 rounded-full">0</span>
-          </h3>
-          <div id="col-new" class="space-y-3"></div>
-        </div>
-        <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-4 space-y-3">
-          <h3 class="font-bold text-amber-900 flex items-center justify-between">
-            <span>Preparing</span><span id="count-preparing" class="bg-amber-200 text-amber-900 text-xs px-2 py-0.5 rounded-full">0</span>
-          </h3>
-          <div id="col-preparing" class="space-y-3"></div>
-        </div>
-        <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-4 space-y-3">
-          <h3 class="font-bold text-emerald-900 flex items-center justify-between">
-            <span>Ready</span><span id="count-ready" class="bg-emerald-200 text-emerald-900 text-xs px-2 py-0.5 rounded-full">0</span>
-          </h3>
-          <div id="col-ready" class="space-y-3"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: STOCK & DELIVERIES -->
-    <section id="view-stock" class="hidden space-y-6">
-      <div id="low-stock-banner" class="hidden bg-red-50 border border-red-300 text-red-800 px-4 py-3 rounded-xl text-sm font-medium"></div>
-
-      <!-- Add Delivery Form -->
-      <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-        <h3 class="font-bold text-lg mb-3">Record New Delivery</h3>
-        <form id="delivery-form" onsubmit="addDelivery(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Ingredient</label>
-            <select id="delivery-ingredient" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"></select>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Quantity Added</label>
-            <input id="delivery-qty" type="number" step="0.01" min="0.01" required placeholder="e.g. 5" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-          </div>
-          <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white font-medium px-4 py-2 rounded-lg text-sm">
-            + Add to Stock
-          </button>
-        </form>
-      </div>
-
-      <!-- Stock Table -->
-      <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-x-auto">
-        <table class="w-full text-sm text-left">
-          <thead class="bg-slate-100 text-slate-600 uppercase text-xs">
-            <tr>
-              <th class="px-4 py-3">Ingredient</th>
-              <th class="px-4 py-3">Quantity</th>
-              <th class="px-4 py-3">Unit</th>
-              <th class="px-4 py-3">Min Level</th>
-              <th class="px-4 py-3">Storage Area</th>
-              <th class="px-4 py-3">Status</th>
-            </tr>
-          </thead>
-          <tbody id="stock-table-body" class="divide-y divide-slate-200"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- TAB 5: REPORT -->
-    <section id="view-report" class="hidden space-y-6">
-      <h2 class="text-2xl font-bold text-slate-900">Kitchen Report</h2>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-          <p class="text-xs uppercase font-semibold text-slate-500">Completed Orders (Ready)</p>
-          <p id="report-completed-count" class="text-4xl font-bold text-emerald-600 mt-2">0</p>
-        </div>
-        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-          <p class="text-xs uppercase font-semibold text-slate-500">Low-Stock Ingredients</p>
-          <p id="report-low-count" class="text-4xl font-bold text-red-600 mt-2">0</p>
-        </div>
-        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-          <p class="text-xs uppercase font-semibold text-slate-500">Total Menu Items</p>
-          <p id="report-menu-count" class="text-4xl font-bold text-slate-800 mt-2">0</p>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-          <h3 class="font-bold text-lg mb-3">Most Prepared Dishes</h3>
-          <ul id="report-top-dishes" class="space-y-2 text-sm"></ul>
-        </div>
-        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-          <h3 class="font-bold text-lg mb-3">Low-Stock Alerts</h3>
-          <ul id="report-low-list" class="space-y-2 text-sm"></ul>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Firebase Modular SDK (v10) -->
-  <script type="module">
-    import { initializeApp } from "
+<script>
+  // Her yemek için benzersiz fallback görsel (dosya yoksa aynı fotoğrafa düşmez)
+  function fallbackDishImage(item) {
+    const palette = {
+      "Soups": ["#f59e0b", "#78350f"],
+      "Mezes": ["#10b981", "#064e3b"],
+      "Main Dishes": ["#ef4444", "#7f1d1d"],
+      "Flatbreads": ["#d97706", "#451a03"],
+      "Desserts": ["#ec4899", "#831843"]
+    };
+    const [bg, accent] = palette[item.category] || ["#64748b", "#0f172a"];
+    const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+        <rect width="600" height="400" fill="${bg}"/>
+        <circle cx="300" cy="175" r="88" fill="${accent}" opacity="0.35"/>
+        <text x="300" y="185" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="34" font-weight="700">${item.name}</text>
+        <text x="300" y="232" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-size="18" opacity="0.9">${item.category} • ${item.prepTime} min</text>
+      </svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.trim());
+  }
+</script>
