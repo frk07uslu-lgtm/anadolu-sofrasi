@@ -1,27 +1,220 @@
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  const firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_PROJECT_ID.appspot.com",
-    messagingSenderId: "YOUR_SENDER_ID",
-    appId: "YOUR_APP_ID"
-  };
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anadolu Sofrası</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf5eb;color:#38251b;font-family:Arial,sans-serif}
+header{background:#702b27;color:white;padding:22px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+header h1{font-family:Georgia;margin:0}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+button{background:#762b25;color:white;border:0;padding:11px 17px;border-radius:6px;cursor:pointer}
+button:hover{background:#9b493c}
+.hero{text-align:center;padding:65px 15px;background:#ead9c0}
+.hero h2{font: bold 38px Georgia;color:#762b25}
+section{padding:30px 6%}
+h2,h3{color:#762b25}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 3px 12px #0002}
+.card img{width:100%;height:175px;object-fit:cover}
+.content{padding:16px}
+.price{font-weight:bold;color:#a16b28;font-size:19px}
+.page{display:none}
+.page.active{display:block}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:5;justify-content:center;align-items:center;padding:15px}
+.modal-box{background:white;padding:22px;border-radius:12px;max-width:450px;width:100%;max-height:90vh;overflow:auto}
+.modal-box img{width:100%;border-radius:8px}
+footer{text-align:center;background:#702b27;color:white;padding:25px}
+input{padding:10px;margin:5px;border:1px solid #ccc;border-radius:5px;max-width:100%}
+@media(max-width:600px){header{display:block}nav{margin-top:15px}.hero h2{font-size:28px}}
+</style>
+</head>
+<body>
 
-  try {
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    onSnapshot(collection(db, "menuItems"), (snap) => {
-      console.log("menuItems count:", snap.size);
-    }, (err) => {
-      console.error("Firestore error:", err);
-      alert("Firestore hatası: " + err.message);
-    });
-  } catch (e) {
-    console.error("Init error:", e);
-    alert("Başlatma hatası: " + e.message);
-  }
+<header>
+<h1>🍲 Anadolu Sofrası</h1>
+<nav>
+<button onclick="showPage('home')">Ana Sayfa</button>
+<button onclick="showPage('menuPage')">Menümüz</button>
+<button onclick="showPage('ordersPage')">Sepetim</button>
+<button onclick="showPage('stockPage')">Stok</button>
+<button onclick="showPage('reportPage')">Raporlar</button>
+</nav>
+</header>
+
+<div id="home" class="page active">
+<div class="hero">
+<h2>Anadolu'nun Eşsiz Lezzetleri</h2>
+<p>Geleneksel Türk mutfağının en güzel tatları sofranızda.</p>
+<button onclick="showPage('menuPage')">Menüyü İncele</button>
+</div>
+<section>
+<h2>Restoranımız Hakkında</h2>
+<p>Anadolu Sofrası, Türkiye'nin zengin mutfak kültürünü yansıtan, geleneksel yemekleri özgün tariflerle sunan bir restorandır.</p>
+</section>
+</div>
+
+<div id="menuPage" class="page">
+<section>
+<h2>Menümüz</h2>
+<p>Geleneksel Türk mutfağından 20 özel lezzetimizi keşfedin.</p>
+<div class="menu" id="menu"></div>
+</section>
+</div>
+
+<div id="ordersPage" class="page">
+<section>
+<h2>Siparişlerim</h2>
+<div id="cart"></div>
+<h3 id="total">Toplam: 0 TL</h3>
+<button onclick="placeOrder()">Siparişi Tamamla</button>
+</section>
+</div>
+
+<div id="stockPage" class="page">
+<section>
+<h2>Stok Takibi</h2>
+<div id="stock"></div>
+<div class="card content">
+<h3>Yeni Malzeme Ekle</h3>
+<input id="material" placeholder="Malzeme adı">
+<input id="quantity" type="number" placeholder="Miktar">
+<button onclick="addStock()">Stoka Ekle</button>
+</div>
+</section>
+</div>
+
+<div id="reportPage" class="page">
+<section>
+<h2>Restoran Raporları</h2>
+<h3 id="sales">Toplam Satış: 0 TL</h3>
+<h3 id="count">Sipariş Sayısı: 0</h3>
+<div id="reports"></div>
+</section>
+</div>
+
+<div id="detailModal" class="modal" onclick="if(event.target===this)closeDetail()">
+<div class="modal-box" id="detailContent"></div>
+</div>
+
+<footer>© 2026 Anadolu Sofrası | Geleneksel Türk Mutfağı</footer>
+
+<script>
+const foods=[
+["Mercimek Çorbası","Çorba","Kırmızı mercimek, havuç ve soğanla hazırlanan geleneksel çorba.",120,25,"photo-1547592180-85f173990554"],
+["Ezogelin Çorbası","Çorba","Bulgur, pirinç ve mercimekle hazırlanan yöresel çorba.",120,30,"photo-1547592166-23ac45744acd"],
+["Yayla Çorbası","Çorba","Yoğurt ve pirinçle hazırlanan hafif geleneksel çorba.",120,25,"photo-1547592180-85f173990554"],
+["İşkembe Çorbası","Çorba","Sarımsaklı ve limonlu geleneksel Türk işkembe çorbası.",150,90,"photo-1547592166-23ac45744acd"],
+["İskender Kebap","Ana Yemek","Pideli döner, domates sosu, yoğurt ve tereyağı.",350,35,"photo-1544025162-d76694265947"],
+["Adana Kebap","Ana Yemek","Acılı zırh kıyması ve közlenmiş sebzeler.",320,30,"photo-1544025162-d76694265947"],
+["Urfa Kebap","Ana Yemek","Baharatlı nefis Urfa kebabı.",320,30,"photo-1544025162-d76694265947"],
+["Etli Kuru Fasulye","Ana Yemek","Geleneksel usulde pişirilmiş etli kuru fasulye.",250,60,"photo-1547592180-85f173990554"],
+["Hünkar Beğendi","Ana Yemek","Köz patlıcan beğendi üzerinde dana eti.",340,50,"photo-1544025162-d76694265947"],
+["Karnıyarık","Ana Yemek","Kıymalı iç harcıyla hazırlanan fırın patlıcan.",260,45,"photo-1547592180-85f173990554"],
+["Mantı","Ana Yemek","Yoğurt ve tereyağlı sosla servis edilen ev mantısı.",280,45,"photo-1547592180-85f173990554"],
+["İçli Köfte","Ara Sıcak","Geleneksel iç harçlı çıtır köfte.",220,35,"photo-1544025162-d76694265947"],
+["Yaprak Sarma","Zeytinyağlı","Zeytinyağlı asma yaprağı sarması.",180,50,"photo-1547592180-85f173990554"],
+["Güveç","Ana Yemek","Toprak kapta ağır ateşte pişirilmiş etli güveç.",300,75,"photo-1544025162-d76694265947"],
+["Lahmacun","Hamur İşi","İnce hamur üzerinde baharatlı kıymalı harç.",160,20,"photo-1544025162-d76694265947"],
+["Pide","Hamur İşi","Fırından sıcak çıkan geleneksel Türk pidesi.",200,25,"photo-1544025162-d76694265947"],
+["Künefe","Tatlı","Peynirli, şerbetli sıcak künefe.",180,20,"photo-1488477181946-6428a0291777"],
+["Baklava","Tatlı","Antep fıstıklı geleneksel ev baklavası.",190,15,"photo-1488477181946-6428a0291777"],
+["Sütlaç","Tatlı","Fırında üzeri kızarmış geleneksel sütlaç.",130,30,"photo-1488477181946-6428a0291777"],
+["Ayran","İçecek","Soğuk ve köpüklü geleneksel ayran.",40,5,"photo-1551024506-0bccd828d307"]
+];
+
+const photo=id=>"https://images.unsplash.com/"+id+"?auto=format&fit=crop&w=700&q=80";
+let cart=[];
+let stockItems=JSON.parse(localStorage.getItem("stock")||"[]");
+let orders=JSON.parse(localStorage.getItem("orders")||"[]");
+
+function showPage(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+if(id==="ordersPage")renderCart();
+if(id==="stockPage")renderStock();
+if(id==="reportPage")renderReports();
+window.scrollTo(0,0);
+}
+
+function renderMenu(){
+document.getElementById("menu").innerHTML=foods.map((f,i)=>`
+<div class="card">
+<img src="${photo(f[5])}" alt="${f[0]}" loading="lazy">
+<div class="content">
+<h3>${f[0]}</h3><p>${f[1]}</p><p>${f[2]}</p>
+<p><b>Hazırlama:</b> ${f[4]} dakika</p>
+<p class="price">${f[3]} TL</p>
+<button onclick="detail(${i})">İncele</button>
+<button onclick="addCart(${i})">Sepete Ekle</button>
+</div></div>`).join("");
+}
+
+function detail(i){
+let f=foods[i];
+document.getElementById("detailContent").innerHTML=`
+<img src="${photo(f[5])}" alt="${f[0]}">
+<h2>${f[0]}</h2><p>${f[2]}</p>
+<p>Tür: ${f[1]}</p><p>Hazırlama: ${f[4]} dakika</p>
+<h3>${f[3]} TL</h3>
+<button onclick="addCart(${i});closeDetail()">Sepete Ekle</button>
+<button onclick="closeDetail()">Kapat</button>`;
+document.getElementById("detailModal").style.display="flex";
+}
+function closeDetail(){document.getElementById("detailModal").style.display="none"}
+
+function addCart(i){cart.push(i);alert(foods[i][0]+" sepete eklendi.");}
+function renderCart(){
+let total=0;
+let counts={};
+cart.forEach(i=>{counts[i]=(counts[i]||0)+1});
+document.getElementById("cart").innerHTML=Object.keys(counts).length?
+Object.entries(counts).map(([i,n])=>{
+let f=foods[i];total+=f[3]*n;
+return `<p>${f[0]} × ${n} — ${f[3]*n} TL</p>`;
+}).join(""):"Sepetiniz boş.";
+document.getElementById("total").textContent="Toplam: "+total+" TL";
+}
+function placeOrder(){
+if(!cart.length){alert("Sepetiniz boş.");return}
+let total=cart.reduce((s,i)=>s+foods[i][3],0);
+orders.push({items:cart.map(i=>foods[i][0]),total,date:new Date().toLocaleString("tr-TR")});
+localStorage.setItem("orders",JSON.stringify(orders));
+cart=[];alert("Siparişiniz alındı. Teşekkür ederiz!");
+renderCart();
+}
+function addStock(){
+let name=document.getElementById("material").value;
+let qty=Number(document.getElementById("quantity").value);
+if(!name||qty<=0){alert("Bilgileri kontrol edin.");return}
+stockItems.push({name,qty});
+localStorage.setItem("stock",JSON.stringify(stockItems));
+document.getElementById("material").value="";
+document.getElementById("quantity").value="";
+renderStock();
+}
+function renderStock(){
+document.getElementById("stock").innerHTML=stockItems.map((s,i)=>
+`<p>${s.name}: ${s.qty} <button onclick="removeStock(${i})">Sil</button></p>`
+).join("")||"Henüz stok kaydı yok.";
+}
+function removeStock(i){
+stockItems.splice(i,1);
+localStorage.setItem("stock",JSON.stringify(stockItems));
+renderStock();
+}
+function renderReports(){
+let total=orders.reduce((s,o)=>s+o.total,0);
+document.getElementById("sales").textContent="Toplam Satış: "+total+" TL";
+document.getElementById("count").textContent="Sipariş Sayısı: "+orders.length;
+document.getElementById("reports").innerHTML=orders.map(o=>
+`<p>${o.date} — ${o.items.join(", ")} — ${o.total} TL</p>`
+).join("")||"Henüz sipariş bulunmuyor.";
+}
+renderMenu();
 </script>
+</body>
+</html>
