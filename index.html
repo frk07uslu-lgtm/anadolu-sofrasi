@@ -1,21 +1,33 @@
-<script>
-  // Her yemek için benzersiz fallback görsel (dosya yoksa aynı fotoğrafa düşmez)
-  function fallbackDishImage(item) {
-    const palette = {
-      "Soups": ["#f59e0b", "#78350f"],
-      "Mezes": ["#10b981", "#064e3b"],
-      "Main Dishes": ["#ef4444", "#7f1d1d"],
-      "Flatbreads": ["#d97706", "#451a03"],
-      "Desserts": ["#ec4899", "#831843"]
-    };
-    const [bg, accent] = palette[item.category] || ["#64748b", "#0f172a"];
-    const svg = `
-      <svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
-        <rect width="600" height="400" fill="${bg}"/>
-        <circle cx="300" cy="175" r="88" fill="${accent}" opacity="0.35"/>
-        <text x="300" y="185" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="34" font-weight="700">${item.name}</text>
-        <text x="300" y="232" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-size="18" opacity="0.9">${item.category} • ${item.prepTime} min</text>
-      </svg>`;
-    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.trim());
+function getDishImage(item) {
+  const palettes = [
+    ["#b45309", "#fef3c7"],
+    ["#047857", "#d1fae5"],
+    ["#b91c1c", "#fee2e2"],
+    ["#6d28d9", "#ede9fe"],
+    ["#0369a1", "#e0f2fe"],
+    ["#be185d", "#fce7f3"]
+  ];
+  // Her yemek id/ismine göre farklı renk ve desen üretir
+  let hash = 0;
+  const key = String(item.id || item.name);
+  for (let i = 0; i < key.length; i++) {
+    hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
   }
-</script>
+  const [bg, fg] = palettes[hash % palettes.length];
+  const cx = 120 + (hash % 360);
+  const cy = 90 + ((hash >> 4) % 180);
+
+  const safeName = String(item.name || "").replace(/[<>&"]/g, "");
+  const safeCat = String(item.category || "").replace(/[<>&"]/g, "");
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+    <rect width="600" height="400" fill="${bg}"/>
+    <circle cx="${cx}" cy="${cy}" r="110" fill="${fg}" opacity="0.18"/>
+    <circle cx="${600 - cx}" cy="${400 - cy}" r="75" fill="${fg}" opacity="0.12"/>
+    <text x="300" y="185" text-anchor="middle" fill="${fg}" font-family="sans-serif" font-size="36" font-weight="700">${safeName}</text>
+    <text x="300" y="232" text-anchor="middle" fill="${fg}" font-family="sans-serif" font-size="20" opacity="0.85">${safeCat} · ${item.prepTime} min</text>
+  </svg>`;
+
+  const base64 = btoa(unescape(encodeURIComponent(svg)));
+  return `data:image/svg+xml;base64,${base64}`;
+}
