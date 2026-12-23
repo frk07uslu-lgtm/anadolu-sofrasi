@@ -1,255 +1,185 @@
-
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Anadolu Sofrası | Restoran Yönetimi</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#faf6ef;color:#38251b;font-family:Arial,sans-serif}
-header{background:#651f20;color:white;padding:20px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-header h1{font-family:Georgia,serif;margin:0}
-nav{display:flex;gap:8px;flex-wrap:wrap}
-button{background:#762b25;color:white;border:0;padding:11px 16px;border-radius:6px;cursor:pointer;font-weight:bold}
-button:hover{background:#9b493c}
-nav button{background:#843b35}
-section{padding:28px 5%}
-.hero{text-align:center;background:#ead9c0;padding:55px 15px}
-.hero h2{font: bold 38px Georgia;color:#762b25}
-h2,h3{color:#762b25}
-.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
-.card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 3px 12px #0002}
-.card img{width:100%;height:170px;object-fit:cover;background:#ead9c0}
-.card-content{padding:16px}
-.card h3{margin:5px 0}
-.price{font-weight:bold;color:#9a622b;font-size:19px}
-.muted{color:#76685e;font-size:14px}
-.panel{background:white;padding:20px;border-radius:12px;margin:15px 0;box-shadow:0 2px 8px #0001}
-input,select{padding:10px;border:1px solid #ccc;border-radius:6px;margin:5px;max-width:100%}
-table{width:100%;border-collapse:collapse;background:white}
-th,td{padding:11px;border-bottom:1px solid #ddd;text-align:left}
-th{background:#ead9c0}
-.badge{padding:5px 9px;border-radius:12px;background:#ead9c0;font-size:12px}
-.alert{color:#b3261e;font-weight:bold}
-.hidden{display:none}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:15px;z-index:10}
-.modal-box{background:white;padding:24px;border-radius:12px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
-.modal-box img{width:100%;height:200px;object-fit:cover;border-radius:8px}
-footer{text-align:center;background:#651f20;color:white;padding:20px}
-@media(max-width:600px){header{display:block}nav{margin-top:15px}.hero h2{font-size:28px}table{font-size:13px}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anatolia Hearth — Kitchen Management System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+  </style>
 </head>
-<body>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
 
-<header>
-<h1>🍲 Anadolu Sofrası</h1>
-<nav>
-<button onclick="showPage('home')">Ana Sayfa</button>
-<button onclick="showPage('menuPage')">Menümüz</button>
-<button onclick="showPage('ordersPage')">Siparişler</button>
-<button onclick="showPage('stockPage')">Stok</button>
-<button onclick="showPage('reportPage')">Raporlar</button>
-</nav>
-</header>
+  <!-- Header -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <!-- Restaurant Logo -->
+        <div class="w-11 h-11 rounded-xl bg-amber-500 flex items-center justify-center text-2xl shadow">
+          🔥
+        </div>
+        <div>
+          <h1 id="rest-name" class="text-xl font-bold tracking-tight">Anatolia Hearth</h1>
+          <p id="rest-desc" class="text-xs text-slate-300 max-w-md">
+            Modern Turkish & Mediterranean kitchen crafting slow-cooked dishes, wood-fired flatbreads, and fresh seasonal mezes.
+          </p>
+        </div>
+      </div>
 
-<div id="home" class="page">
-<div class="hero">
-<h2>Anadolu'nun Eşsiz Lezzetleri</h2>
-<p>Geleneksel Türk mutfağının en güzel tatları sofranızda.</p>
-<button onclick="showPage('menuPage')">Menüyü İncele</button>
-</div>
-<section>
-<h2>Restoranımız Hakkında</h2>
-<p>Anadolu Sofrası, Türkiye'nin zengin mutfak kültürünü yansıtan geleneksel yemekleri özgün tariflerle sunan bir restorandır.</p>
-<div class="panel">
-<h3>Restoran Yönetim Sistemi</h3>
-<p>Menü, sipariş, mutfak ve stok işlemlerinizi tek ekrandan yönetin.</p>
-<button onclick="showPage('ordersPage')">Siparişleri Yönet</button>
-</div>
-</section>
-</div>
+      <div class="flex items-center gap-2">
+        <button id="load-data-btn" onclick="loadInitialData()"
+          class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition shadow-sm">
+          Load data
+        </button>
+      </div>
+    </div>
 
-<div id="menuPage" class="page hidden">
-<section>
-<h2>Menümüz</h2>
-<p>Geleneksel Türk mutfağından 20 özel lezzet.</p>
-<div id="menu" class="menu"></div>
-</section>
-</div>
+    <!-- Navigation Tabs -->
+    <nav class="bg-slate-800 border-t border-slate-700">
+      <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1">
+        <button onclick="switchTab('menu')" id="tab-menu" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-amber-400 text-amber-400">Menu (20)</button>
+        <button onclick="switchTab('new-order')" id="tab-new-order" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-300 hover:text-white">New Order</button>
+        <button onclick="switchTab('kitchen')" id="tab-kitchen" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-300 hover:text-white">Kitchen Display</button>
+        <button onclick="switchTab('stock')" id="tab-stock" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-300 hover:text-white">Stock & Deliveries</button>
+        <button onclick="switchTab('report')" id="tab-report" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-300 hover:text-white">Report</button>
+      </div>
+    </nav>
+  </header>
 
-<div id="ordersPage" class="page hidden">
-<section>
-<h2>Yeni Sipariş Oluştur</h2>
-<div class="panel">
-<label>Masaya / Müşteriye ait isim:</label>
-<input id="customer" placeholder="Müşteri veya masa adı">
-<div id="cart"></div>
-<p><b>Toplam: <span id="total">0</span> TL</b></p>
-<button onclick="placeOrder()">Siparişi Oluştur</button>
-</div>
-<h2>Mutfak Sipariş Ekranı</h2>
-<div id="orders"></div>
-</section>
-</div>
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    <!-- Status Toast -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-lg shadow-lg text-sm font-medium text-white"></div>
 
-<div id="stockPage" class="page hidden">
-<section>
-<h2>Stok Takibi</h2>
-<div id="stock"></div>
-<div class="panel">
-<h3>Yeni Malzeme Teslimatı Ekle</h3>
-<input id="deliveryName" placeholder="Malzeme adı">
-<input id="deliveryQty" type="number" min="0.1" step="0.1" placeholder="Miktar">
-<button onclick="addDelivery()">Stoğa Ekle</button>
-</div>
-</section>
-</div>
+    <!-- TAB 1: MENU -->
+    <section id="view-menu" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-2xl font-bold text-slate-900">Our Menu</h2>
+        <select id="category-filter" onchange="renderMenu()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white">
+          <option value="All">All Categories</option>
+        </select>
+      </div>
+      <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+    </section>
 
-<div id="reportPage" class="page hidden">
-<section>
-<h2>Restoran Raporları</h2>
-<div id="reports"></div>
-</section>
-</div>
+    <!-- TAB 2: NEW ORDER -->
+    <section id="view-new-order" class="hidden space-y-6">
+      <h2 class="text-2xl font-bold text-slate-900">Create New Order</h2>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3" id="order-menu-list"></div>
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm h-fit sticky top-36">
+          <h3 class="font-bold text-lg mb-3">Order Summary</h3>
+          <div id="cart-items" class="space-y-2 text-sm text-slate-600 mb-4">
+            <p class="italic">No items selected yet.</p>
+          </div>
+          <div class="border-t pt-3 flex justify-between font-bold text-base mb-4">
+            <span>Total</span>
+            <span id="cart-total">$0.00</span>
+          </div>
+          <button onclick="submitOrder()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold py-2.5 rounded-lg transition">
+            Send Order to Kitchen
+          </button>
+        </div>
+      </div>
+    </section>
 
-<div id="detailModal" class="modal" onclick="if(event.target===this)closeDetail()">
-<div class="modal-box" id="detailContent"></div>
-</div>
+    <!-- TAB 3: KITCHEN DISPLAY -->
+    <section id="view-kitchen" class="hidden space-y-4">
+      <h2 class="text-2xl font-bold text-slate-900">Kitchen Orders</h2>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="bg-blue-50/60 border border-blue-200 rounded-xl p-4 space-y-3">
+          <h3 class="font-bold text-blue-900 flex items-center justify-between">
+            <span>New</span><span id="count-new" class="bg-blue-200 text-blue-900 text-xs px-2 py-0.5 rounded-full">0</span>
+          </h3>
+          <div id="col-new" class="space-y-3"></div>
+        </div>
+        <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-4 space-y-3">
+          <h3 class="font-bold text-amber-900 flex items-center justify-between">
+            <span>Preparing</span><span id="count-preparing" class="bg-amber-200 text-amber-900 text-xs px-2 py-0.5 rounded-full">0</span>
+          </h3>
+          <div id="col-preparing" class="space-y-3"></div>
+        </div>
+        <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-4 space-y-3">
+          <h3 class="font-bold text-emerald-900 flex items-center justify-between">
+            <span>Ready</span><span id="count-ready" class="bg-emerald-200 text-emerald-900 text-xs px-2 py-0.5 rounded-full">0</span>
+          </h3>
+          <div id="col-ready" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
 
-<footer>© 2026 Anadolu Sofrası | Geleneksel Türk Mutfağı</footer>
+    <!-- TAB 4: STOCK & DELIVERIES -->
+    <section id="view-stock" class="hidden space-y-6">
+      <div id="low-stock-banner" class="hidden bg-red-50 border border-red-300 text-red-800 px-4 py-3 rounded-xl text-sm font-medium"></div>
 
-<script>
-const dishes=[
-{id:1,name:"Mercimek Çorbası",cat:"Çorba",price:120,time:25,desc:"Kırmızı mercimek, havuç ve soğanla hazırlanan geleneksel çorba.",img:"photo-1547592180-85f173990554",recipe:{mercimek:0.12, sogan:0.03}},
-{id:2,name:"Ezogelin Çorbası",cat:"Çorba",price:120,time:30,desc:"Bulgur, pirinç ve mercimekle hazırlanan yöresel çorba.",img:"photo-1547592180-85f173990554",recipe:{mercimek:0.07,bulgur:0.04}},
-{id:3,name:"Yayla Çorbası",cat:"Çorba",price:120,time:25,desc:"Yoğurt ve pirinçle hazırlanan hafif geleneksel çorba.",img:"photo-1547592180-85f173990554",recipe:{yogurt:0.15,pirinc:0.05}},
-{id:4,name:"İşkembe Çorbası",cat:"Çorba",price:150,time:90,desc:"Sarımsaklı ve limonlu geleneksel Türk çorbası.",img:"photo-1547592180-85f173990554",recipe:{iskembe:0.18,sarimsak:0.01}},
-{id:5,name:"İskender Kebap",cat:"Ana Yemek",price:350,time:35,desc:"Pideli döner, domates sosu, yoğurt ve tereyağı.",img:"photo-1544025162-d76694265947",recipe:{et:0.18,yogurt:0.08,ekmek:0.1}},
-{id:6,name:"Adana Kebap",cat:"Ana Yemek",price:320,time:30,desc:"Acılı kıyma, közlenmiş biber ve domates.",img:"photo-1555939594-58d7cb561ad1",recipe:{et:0.2,domates:0.1}},
-{id:7,name:"Urfa Kebap",cat:"Ana Yemek",price:320,time:30,desc:"Geleneksel baharatlarla hazırlanan nefis kebap.",img:"photo-1555939594-58d7cb561ad1",recipe:{et:0.2,domates:0.1}},
-{id:8,name:"Etli Kuru Fasulye",cat:"Ana Yemek",price:250,time:50,desc:"Et ve kuru fasulyenin geleneksel buluşması.",img:"photo-1547592180-85f173990554",recipe:{fasulye:0.15,et:0.1}},
-{id:9,name:"Hünkar Beğendi",cat:"Ana Yemek",price:340,time:45,desc:"Köz patlıcan püresi üzerinde yumuşacık et.",img:"photo-1544025162-d76694265947",recipe:{et:0.18,patlican:0.15}},
-{id:10,name:"Karnıyarık",cat:"Ana Yemek",price:260,time:40,desc:"Kıymalı harçla doldurulmuş fırın patlıcan.",img:"photo-1547592180-85f173990554",recipe:{patlican:0.2,et:0.1}},
-{id:11,name:"Mantı",cat:"Ana Yemek",price:280,time:35,desc:"Yoğurt ve tereyağlı sosla servis edilen ev mantısı.",img:"photo-1547592180-85f173990554",recipe:{et:0.08,yogurt:0.15,un:0.1}},
-{id:12,name:"Lahmacun",cat:"Hamur İşi",price:140,time:20,desc:"İnce hamur üzerinde baharatlı kıymalı harç.",img:"photo-1565299624946-b28f40a0ae38",recipe:{et:0.1,un:0.12,domates:0.05}},
-{id:13,name:"Pide",cat:"Hamur İşi",price:220,time:25,desc:"Fırında pişen geleneksel peynirli pide.",img:"photo-1565299624946-b28f40a0ae38",recipe:{un:0.15,peynir:0.1}},
-{id:14,name:"Gözleme",cat:"Hamur İşi",price:160,time:20,desc:"İncecik açılmış hamur ve peynirli iç harç.",img:"photo-1565299624946-b28f40a0ae38",recipe:{un:0.12,peynir:0.1}},
-{id:15,name:"Yaprak Sarma",cat:"Zeytinyağlı",price:190,time:50,desc:"Pirinçli ve baharatlı içle hazırlanmış asma yaprağı.",img:"photo-1512621776951-a57141f2eefd",recipe:{pirinc:0.1,yaprak:0.08}},
-{id:16,name:"İmam Bayıldı",cat:"Zeytinyağlı",price:220,time:40,desc:"Zeytinyağlı soğanlı domatesli patlıcan.",img:"photo-1547592180-85f173990554",recipe:{patlican:0.2,domates:0.1}},
-{id:17,name:"Pilav",cat:"Yan Yemek",price:100,time:20,desc:"Tereyağlı tane tane pirinç pilavı.",img:"photo-1512621776951-a57141f2eefd",recipe:{pirinc:0.15}},
-{id:18,name:"Baklava",cat:"Tatlı",price:180,time:40,desc:"Antep fıstıklı, ince katlı geleneksel tatlı.",img:"photo-1578985545062-69928b1d9587",recipe:{un:0.08,ceviz:0.04}},
-{id:19,name:"Sütlaç",cat:"Tatlı",price:120,time:35,desc:"Fırında üzeri kızartılmış geleneksel sütlü tatlı.",img:"photo-1488477181946-6428a0291777",recipe:{sut:0.2,pirinc:0.04}},
-{id:20,name:"Künefe",cat:"Tatlı",price:190,time:20,desc:"Peynirli sıcak kadayıf, şerbet ve Antep fıstığı.",img:"photo-1578985545062-69928b1d9587",recipe:{peynir:0.1,kadayif:0.12}}
-];
+      <!-- Add Delivery Form -->
+      <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+        <h3 class="font-bold text-lg mb-3">Record New Delivery</h3>
+        <form id="delivery-form" onsubmit="addDelivery(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Ingredient</label>
+            <select id="delivery-ingredient" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Quantity Added</label>
+            <input id="delivery-qty" type="number" step="0.01" min="0.01" required placeholder="e.g. 5" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white font-medium px-4 py-2 rounded-lg text-sm">
+            + Add to Stock
+          </button>
+        </form>
+      </div>
 
-const imageUrl=id=>"https://images.unsplash.com/"+id+"?auto=format&fit=crop&w=700&q=80";
-const initialStock=[
-["mercimek","Mercimek",8,"kg",2],["sogan","Soğan",10,"kg",2],
-["bulgur","Bulgur",8,"kg",2],["yogurt","Yoğurt",8,"kg",2],
-["pirinc","Pirinç",10,"kg",2],["iskembe","İşkembe",5,"kg",1],
-["sarimsak","Sarımsak",2,"kg",0.5],["et","Et / Kıyma",12,"kg",3],
-["ekmek","Ekmek",10,"kg",2],["domates","Domates",8,"kg",2],
-["fasulye","Kuru fasulye",7,"kg",2],["patlican","Patlıcan",8,"kg",2],
-["un","Un",15,"kg",3],["peynir","Peynir",6,"kg",2],
-["yaprak","Asma yaprağı",4,"kg",1],["ceviz","Ceviz",3,"kg",1],
-["sut","Süt",10,"litre",2],["kadayif","Kadayıf",4,"kg",1]
-];
+      <!-- Stock Table -->
+      <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-100 text-slate-600 uppercase text-xs">
+            <tr>
+              <th class="px-4 py-3">Ingredient</th>
+              <th class="px-4 py-3">Quantity</th>
+              <th class="px-4 py-3">Unit</th>
+              <th class="px-4 py-3">Min Level</th>
+              <th class="px-4 py-3">Storage Area</th>
+              <th class="px-4 py-3">Status</th>
+            </tr>
+          </thead>
+          <tbody id="stock-table-body" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
 
-let stock=JSON.parse(localStorage.getItem("af_stock"))||initialStock.map(x=>({id:x[0],name:x[1],qty:x[2],unit:x[3],min:x[4]}));
-let orders=JSON.parse(localStorage.getItem("af_orders"))||[];
-let cart={};
-function save(){localStorage.setItem("af_stock",JSON.stringify(stock));localStorage.setItem("af_orders",JSON.stringify(orders))}
-function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");if(id==="ordersPage"){renderCart();renderOrders()}if(id==="stockPage")renderStock();if(id==="reportPage")renderReports();window.scrollTo(0,0)}
-function renderMenu(){
-document.getElementById("menu").innerHTML=dishes.map(d=>`
-<div class="card">
-<img src="${imageUrl(d.img)}" alt="${d.name}" onerror="this.style.display='none'">
-<div class="card-content">
-<span class="badge">${d.cat}</span><h3>${d.name}</h3>
-<p>${d.desc}</p><p><b>Hazırlama:</b> ${d.time} dakika</p>
-<p class="price">${d.price} TL</p>
-<button onclick="showDetail(${d.id})">İncele</button>
-<button onclick="addCart(${d.id})">Sepete Ekle</button>
-</div></div>`).join("");
-}
-function showDetail(id){
-let d=dishes.find(x=>x.id===id);
-document.getElementById("detailContent").innerHTML=`
-<img src="${imageUrl(d.img)}" alt="${d.name}" onerror="this.style.display='none'">
-<h2>${d.name}</h2><p>${d.desc}</p><p><b>Kategori:</b> ${d.cat}</p>
-<p><b>Hazırlama süresi:</b> ${d.time} dakika</p>
-<p><b>Fiyat:</b> ${d.price} TL</p>
-<h3>Bir porsiyon için malzemeler</h3>
-<ul>${Object.entries(d.recipe).map(([key,q])=>{let s=stock.find(x=>x.id===key);return `<li>${s?s.name:key}: ${q} ${s?s.unit:""}</li>`}).join("")}</ul>
-<button onclick="addCart(${d.id});closeDetail()">Sepete Ekle</button>
-<button onclick="closeDetail()">Kapat</button>`;
-document.getElementById("detailModal").style.display="flex";
-}
-function closeDetail(){document.getElementById("detailModal").style.display="none"}
-function addCart(id){cart[id]=(cart[id]||0)+1;renderCart();showPage("ordersPage")}
-function changeCart(id,delta){cart[id]=(cart[id]||0)+delta;if(cart[id]<=0)delete cart[id];renderCart()}
-function renderCart(){
-let entries=Object.entries(cart);
-document.getElementById("cart").innerHTML=entries.length?entries.map(([id,q])=>{let d=dishes.find(x=>x.id==id);return `<div class="row"><span>${d.name} (${d.price} TL)</span><button onclick="changeCart(${id},-1)">−</button><b>${q}</b><button onclick="changeCart(${id},1)">+</button></div>`}).join(""):"<p>Sepetiniz boş.</p>";
-document.getElementById("total").textContent=entries.reduce((sum,[id,q])=>sum+dishes.find(x=>x.id==id).price*q,0);
-}
-function placeOrder(){
-let items=Object.entries(cart).map(([id,q])=>({id:Number(id),qty:q}));
-if(!items.length){alert("Önce menüden yemek ekleyin.");return}
-let customer=document.getElementById("customer").value.trim()||"Müşteri";
-orders.unshift({id:Date.now(),customer,items,status:"Yeni",createdAt:new Date().toLocaleString("tr-TR"),completedAt:null,deducted:false});
-cart={};document.getElementById("customer").value="";save();renderCart();renderOrders();alert("Sipariş oluşturuldu.");
-}
-function updateStatus(id,status){
-let o=orders.find(x=>x.id===id);
-if(status==="Hazırlanıyor"&&!o.deducted){
-for(let item of o.items){let d=dishes.find(x=>x.id===item.id);for(let [key,amount] of Object.entries(d.recipe)){let s=stock.find(x=>x.id===key);if(!s||s.qty<amount*item.qty){alert("Yetersiz stok: "+(s?s.name:key));return}}}
-for(let item of o.items){let d=dishes.find(x=>x.id===item.id);for(let [key,amount] of Object.entries(d.recipe)){let s=stock.find(x=>x.id===key);s.qty=+(s.qty-amount*item.qty).toFixed(2)}}
-o.deducted=true;
-}
-o.status=status;
-if(status==="Hazır")o.completedAt=new Date().toLocaleString("tr-TR");
-save();renderOrders();renderStock();
-}
-function renderOrders(){
-document.getElementById("orders").innerHTML=orders.length?orders.map(o=>`
-<div class="panel"><h3>Sipariş #${o.id.toString().slice(-5)} – ${o.customer}</h3>
-<p>${o.createdAt} | <b>${o.status}</b></p>
-<ul>${o.items.map(i=>{let d=dishes.find(x=>x.id===i.id);return `<li>${d.name} × ${i.qty}</li>`}).join("")}</ul>
-<p><b>Toplam: ${o.items.reduce((s,i)=>s+dishes.find(d=>d.id===i.id).price*i.qty,0)} TL</b></p>
-<div class="row">
-<button onclick="updateStatus(${o.id},'Yeni')">Yeni</button>
-<button onclick="updateStatus(${o.id},'Hazırlanıyor')">Hazırlanıyor</button>
-<button onclick="updateStatus(${o.id},'Hazır')">Hazır</button>
-</div></div>`).join(""):"<p>Henüz sipariş yok.</p>";
-}
-function renderStock(){
-document.getElementById("stock").innerHTML=`<table><tr><th>Malzeme</th><th>Miktar</th><th>Birim</th><th>Minimum</th><th>Durum</th></tr>${stock.map(s=>`<tr><td>${s.name}</td><td>${s.qty}</td><td>${s.unit}</td><td>${s.min}</td><td class="${s.qty<s.min?'alert':''}">${s.qty<s.min?'Stok Azaldı':'Yeterli'}</td></tr>`).join("")}</table>`;
-}
-function addDelivery(){
-let name=document.getElementById("deliveryName").value.trim(),qty=Number(document.getElementById("deliveryQty").value);
-if(!name||qty<=0){alert("Malzeme adını ve miktarı doğru girin.");return}
-let s=stock.find(x=>x.name.toLocaleLowerCase("tr")===name.toLocaleLowerCase("tr"));
-if(s)s.qty+=qty;else stock.push({id:"new"+Date.now(),name,qty,unit:"adet",min:1});
-save();renderStock();document.getElementById("deliveryName").value="";document.getElementById("deliveryQty").value="";
-}
-function renderReports(){
-let completed=orders.filter(o=>o.status==="Hazır");
-let revenue=completed.reduce((s,o)=>s+o.items.reduce((v,i)=>v+dishes.find(d=>d.id===i.id).price*i.qty,0),0);
-let counts={};orders.forEach(o=>o.items.forEach(i=>counts[i.id]=(counts[i.id]||0)+i.qty));
-let popular=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5);
-document.getElementById("reports").innerHTML=`
-<div class="panel"><h3>Tamamlanan Sipariş</h3><h2>${completed.length}</h2></div>
-<div class="panel"><h3>Tamamlanan Siparişlerin Toplam Tutarı</h3><h2>${revenue} TL</h2></div>
-<div class="panel"><h3>En Çok Sipariş Edilen Yemekler</h3>
-${popular.length?popular.map(([id,q])=>`<p>${dishes.find(d=>d.id==id).name}: ${q} adet</p>`).join(""):"Henüz sipariş yok."}</div>
-<div class="panel"><h3>Azalan Stoklar</h3>
-${stock.filter(s=>s.qty<s.min).map(s=>`<p class="alert">${s.name}: ${s.qty} ${s.unit}</p>`).join("")||"Azalan stok bulunmuyor."}</div>`;
-}
-renderMenu();
-renderCart();
-</script>
-</body>
-</html>
+    <!-- TAB 5: REPORT -->
+    <section id="view-report" class="hidden space-y-6">
+      <h2 class="text-2xl font-bold text-slate-900">Kitchen Report</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+          <p class="text-xs uppercase font-semibold text-slate-500">Completed Orders (Ready)</p>
+          <p id="report-completed-count" class="text-4xl font-bold text-emerald-600 mt-2">0</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+          <p class="text-xs uppercase font-semibold text-slate-500">Low-Stock Ingredients</p>
+          <p id="report-low-count" class="text-4xl font-bold text-red-600 mt-2">0</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+          <p class="text-xs uppercase font-semibold text-slate-500">Total Menu Items</p>
+          <p id="report-menu-count" class="text-4xl font-bold text-slate-800 mt-2">0</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+          <h3 class="font-bold text-lg mb-3">Most Prepared Dishes</h3>
+          <ul id="report-top-dishes" class="space-y-2 text-sm"></ul>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+          <h3 class="font-bold text-lg mb-3">Low-Stock Alerts</h3>
+          <ul id="report-low-list" class="space-y-2 text-sm"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Firebase Modular SDK (v10) -->
+  <script type="module">
+    import { initializeApp } from "
