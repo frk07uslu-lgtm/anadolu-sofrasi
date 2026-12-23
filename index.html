@@ -1,13 +1,147 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Anadolu Sofrası</title>
+<style>
+* { box-sizing:border-box; }
+body {
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#faf6ef;
+ color:#38251b;
+}
+header {
+ background:#651f20;
+ color:white;
+ padding:25px 8%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+}
+header h1 { margin:0; font-family:Georgia,serif; }
+nav a {
+ color:white;
+ text-decoration:none;
+ margin:10px;
+}
+.hero {
+ text-align:center;
+ padding:85px 20px;
+ background:#ead9c0;
+}
+.hero h2 {
+ font-family:Georgia,serif;
+ font-size:42px;
+ color:#762b25;
+}
+.hero p { font-size:18px; }
+button {
+ background:#762b25;
+ color:white;
+ border:0;
+ padding:12px 22px;
+ border-radius:6px;
+ cursor:pointer;
+}
+section { padding:35px 7%; }
+h2 { color:#762b25; }
+.menu {
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:20px;
+}
+.card {
+ background:white;
+ border-radius:12px;
+ padding:20px;
+ box-shadow:0 3px 12px #00000012;
+}
+.card h3 { color:#762b25; }
+.price { font-weight:bold; color:#9a622b; }
+footer {
+ background:#651f20;
+ color:white;
+ text-align:center;
+ padding:25px;
+}
+</style>
 </head>
 <body>
-<h1>Anadolu Sofrası</h1>
-<h2>Geleneksel Türk Mutfağı</h2>
-<p>Türkiye'nin eşsiz lezzetleri sofranızda.</p>
+
+<header>
+<h1>🍲 Anadolu Sofrası</h1>
+<nav>
+<a href="#anasayfa">Ana Sayfa</a>
+<a href="#menu">Menümüz</a>
+<a href="#hakkimizda">Hakkımızda</a>
+</nav>
+</header>
+
+<div class="hero" id="anasayfa">
+<h2>Anadolu'nun Eşsiz Lezzetleri</h2>
+<p>Geleneksel Türk mutfağının en güzel tatları sofranızda.</p>
+<button onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">
+Menüyü İncele
+</button>
+</div>
+
+<section id="hakkimizda">
+<h2>Restoranımız Hakkında</h2>
+<p>Anadolu Sofrası, Türkiye'nin zengin mutfak kültürünü yansıtan, geleneksel yemekleri özgün tariflerle sunan bir restorandır.</p>
+</section>
+
+<section id="menu">
+<h2>Menümüz</h2>
+<p>Geleneksel Türk mutfağından seçkin lezzetlerimizi keşfedin.</p>
+<div class="menu" id="menuList"></div>
+</section>
+
+<footer>
+<p>© 2026 Anadolu Sofrası | Geleneksel Türk Mutfağı</p>
+</footer>
+
+<script>
+const dishes = [
+["Mercimek Çorbası","Çorba",120],
+["Ezogelin Çorbası","Çorba",120],
+["Yayla Çorbası","Çorba",120],
+["İşkembe Çorbası","Çorba",150],
+["İskender Kebap","Ana Yemek",350],
+["Adana Kebap","Ana Yemek",320],
+["Urfa Kebap","Ana Yemek",320],
+["Etli Kuru Fasulye","Ana Yemek",250],
+["Hünkar Beğendi","Ana Yemek",340],
+["Karnıyarık","Ana Yemek",260],
+["İmam Bayıldı","Ana Yemek",230],
+["Mantı","Ana Yemek",280],
+["Yaprak Sarma","Zeytinyağlı",220],
+["İzmir Köfte","Ana Yemek",270],
+["Pide","Hamur İşi",240],
+["Lahmacun","Hamur İşi",140],
+["Tavuk Şiş","Ana Yemek",290],
+["İçli Köfte","Başlangıç",180],
+["Sütlaç","Tatlı",120],
+["Künefe","Tatlı",170]
+];
+
+const menuList = document.getElementById("menuList");
+
+dishes.forEach(dish => {
+ const card = document.createElement("div");
+ card.className = "card";
+ card.innerHTML = `
+ <h3>${dish[0]}</h3>
+ <p>${dish[1]}</p>
+ <p class="price">${dish[2]} TL</p>
+ <button onclick="alert('${dish[0]} seçildi')">İncele</button>
+ `;
+ menuList.appendChild(card);
+});
+</script>
+
 </body>
 </html>
